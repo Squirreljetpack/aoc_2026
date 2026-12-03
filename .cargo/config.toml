@@ -1,5 +1,5 @@
 [env]
-AOC_YEAR = "" # "2015"
+AOC_YEAR = "2026"
 
 [alias]
 today = "run --quiet --release --features today -- today"
@@ -16,8 +16,8 @@ time = "run --quiet --release -- time --store"
 "@s1" = "submit_p1"
 "@s2" = "submit_p2"
 "@t" = "test_n"
-"@t1" = "test_n _ 2"
-"@t2" = "test_n _ 1"
+"@t1" = "test_n _ 1"
+"@t2" = "test_n _ 2"
 
 next_day = [
   "exec",
@@ -25,7 +25,7 @@ next_day = [
   "-sr",
   '''n=$1; if ! ((n)); then n=1; while [[ -e data/puzzles/${(l:2::0:)n}.md && "$(tail -n 1 data/puzzles/${(l:2::0:)n}.md)" == \#* ]]; do ((n++)); done; fi;
   echo Day $n;
-  src=src/bin/${(l:2::0:)n}.rs; [[ ! -e $src ]] && cargo scaffold $n --download; cargo read $n | $PAGER && code -a . $src data/puzzles/${(l:2::0:)n}.md data/inputs/${(l:2::0:)n}.txt'''
+  src=src/bin/${(l:2::0:)n}.rs; [[ ! -e $src ]] && cargo scaffold $n --download; cargo read $n | $PAGER && zed -a . $src data/puzzles/${(l:2::0:)n}.md data/inputs/${(l:2::0:)n}.txt'''
 ]
 
 submit_p1 = [
@@ -84,16 +84,44 @@ test_n = [
 "@secrets" = [
   "exec",
   "SHELL=zsh",
-  "-s",
+  "-sr",
 '''
+# Auto-fill AOC_YEAR in .cargo/config.toml from project folder name if unset/empty
+CONFIG=".cargo/config.toml"
+if [[ -f "$CONFIG" ]] && ! grep -Eq '^AOC_YEAR[[:space:]]*=[[:space:]]*"[^"]+"' "$CONFIG"; then
+    if [[ "${PWD:t}" =~ '([0-9]{4})$' ]]; then
+        YEAR="${match[1]}"
+        CONTENT=$(<"$CONFIG")
+        if grep -Eq '^[[:space:]]*#?[[:space:]]*AOC_YEAR[[:space:]]*=' "$CONFIG"; then
+            CONTENT=$(printf '%s\n' "$CONTENT" | awk -v y="$YEAR" '!done && /^[[:space:]]*#?[[:space:]]*AOC_YEAR[[:space:]]*=/ { print "AOC_YEAR = \"" y "\""; done=1; next } { print }')
+        elif grep -Eq '^\[env\][[:space:]]*$' "$CONFIG"; then
+            CONTENT=$(printf '%s\n' "$CONTENT" | awk -v y="$YEAR" '!done && /^\[env\][[:space:]]*$/ { print; print "AOC_YEAR = \"" y "\""; done=1; next } { print }')
+        else
+            CONTENT=$'[env]\nAOC_YEAR = "'"$YEAR"$'"\n\n'"$CONTENT"
+        fi
+        printf '%s\n' "$CONTENT" >| "$CONFIG"
+        echo "Set AOC_YEAR = \"$YEAR\" in $CONFIG"
+    fi
+fi
+
 # Check current repo
+echo "Checking GitHub repository..."
 REPO=$(gh repo view --json nameWithOwner -q .nameWithOwner)
 if [[ -z "$REPO" ]]; then
     echo "Not inside a GitHub repository or gh CLI not authenticated."
     exit 1
 fi
+echo "Configuring secrets for $REPO"
 
-read "AOC_USER_ID?Enter your AOC_USER_ID: "
+# Drain any buffered keystrokes pressed while gh repo view was running
+while read -t 0 -k 1; do :; done
+
+echo ""
+echo "AOC_USER_ID: the number behind '#' at https://adventofcode.com/settings"
+AOC_USER_ID=""
+while [[ -z "$AOC_USER_ID" ]]; do
+    read -r "AOC_USER_ID?Enter your AOC_USER_ID: "
+done
 
 DEFAULT_FILE="${HOME}/.adventofcode.session"
 DEFAULT_SESSION_VALUE="${ADVENT_OF_CODE_SESSION:-}"
@@ -101,11 +129,20 @@ if [[ -f "$DEFAULT_FILE" ]]; then
     DEFAULT_SESSION_VALUE=$(<"$DEFAULT_FILE")
 fi
 
-read "AOC_SESSION?Enter your AOC_SESSION ($DEFAULT_SESSION_VALUE): "
-AOC_SESSION="${AOC_SESSION:-$DEFAULT_SESSION_VALUE}"
+echo ""
+echo "AOC_SESSION: the 'session' cookie value from adventofcode.com (DevTools -> Application/Storage -> Cookies)"
+AOC_SESSION=""
+while [[ -z "$AOC_SESSION" ]]; do
+    if [[ -n "$DEFAULT_SESSION_VALUE" ]]; then
+        read -r "AOC_SESSION?Enter your AOC_SESSION ($DEFAULT_SESSION_VALUE): "
+        AOC_SESSION="${AOC_SESSION:-$DEFAULT_SESSION_VALUE}"
+    else
+        read -r "AOC_SESSION?Enter your AOC_SESSION: "
+    fi
+done
 
 if [[ "$AOC_SESSION" != "$DEFAULT_SESSION_VALUE" ]]; then
-    read "REPLY?Write session to $DEFAULT_FILE? (y/N): "
+    read -r "REPLY?Write session to $DEFAULT_FILE? (y/N): "
     if [[ "$REPLY" =~ ^[Yy]$ ]]; then
         echo "$AOC_SESSION" >| "$DEFAULT_FILE"
         echo "Saved session to $DEFAULT_FILE"

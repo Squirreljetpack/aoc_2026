@@ -1,62 +1,48 @@
-advent_of_code::solution!(1);
+#![allow(unused_variables)]
+// static mut TARGET: u64 = 0;
 
-pub fn part_one(input: &str) -> Option<i32> {
-    let result = input.bytes().fold(0, |acc, c| {
-        match c {
-            b'(' => acc + 1,
-            b')' => acc - 1,
-            _ => acc,
-        }
-    });
-    Some(result)
-}
+use aoc_lib::collections::VecMap;
 
-pub fn part_two(input: &str) -> Option<u32> {
-    let mut floor = 0;
-    for (i, c) in input.bytes().enumerate() {
-        match c {
-            b'(' => floor += 1,
-            b')' => floor -= 1,
-            _ => {}
-        }
-        if floor == -1 {
-            return Some((i + 1) as u32);
-        }
+fn parse(s: &str) -> VecMap<u64, u64> {
+    let mut lines = s.lines();
+    let mut r = VecMap::new();
+    while let Some(u) = lines.next() {
+        *r.get_or_insert_mut(u.parse().unwrap(), 0) += 1;
     }
-    None
+    r
 }
 
+pub fn part_one(input: &str) -> Option<u64> {
+    let mut v = parse(input);
+    v.select_nth_unstable_by(2, |(_, v1), (_, v2)| v2.cmp(v1));
+    let keys = v.keys_slice();
+
+    Some(keys[0] * keys[1] * keys[2])
+}
+
+pub fn part_two(input: &str) -> Option<u64> {
+    let mut v = parse(input);
+    v.select_nth_unstable_by(2, |(_, v1), (_, v2)| v1.cmp(v2));
+    let keys = v.keys_slice();
+
+    Some(keys[0] * keys[1] * keys[2])
+}
+
+// --------------------------------------------- //
+advent_of_code::solution!(1);
 #[cfg(test)]
 mod tests {
     use super::*;
 
     #[test]
     fn test_part_one() {
-        let result = part_one(&advent_of_code::template::read_file_part("examples", DAY, 1));
-        assert_eq!(result, Some(0));
-        let result = part_one(&advent_of_code::template::read_file_part("examples", DAY, 2));
-        assert_eq!(result, Some(0));
-        let result = part_one(&advent_of_code::template::read_file_part("examples", DAY, 3));
-        assert_eq!(result, Some(3));
-        let result = part_one(&advent_of_code::template::read_file_part("examples", DAY, 4));
-        assert_eq!(result, Some(3));
-        let result = part_one(&advent_of_code::template::read_file_part("examples", DAY, 5));
-        assert_eq!(result, Some(3));
-        let result = part_one(&advent_of_code::template::read_file_part("examples", DAY, 6));
-        assert_eq!(result, Some(-1));
-        let result = part_one(&advent_of_code::template::read_file_part("examples", DAY, 7));
-        assert_eq!(result, Some(-1));
-        let result = part_one(&advent_of_code::template::read_file_part("examples", DAY, 8));
-        assert_eq!(result, Some(-3));
-        let result = part_one(&advent_of_code::template::read_file_part("examples", DAY, 9));
-        assert_eq!(result, Some(-3));
+        let result = part_one(&advent_of_code::template::read_file("examples", DAY));
+        assert_eq!(result, None);
     }
 
     #[test]
     fn test_part_two() {
-        let result = part_two(&advent_of_code::template::read_file_part("examples", DAY, 10));
-        assert_eq!(result, Some(1));
-        let result = part_two(&advent_of_code::template::read_file_part("examples", DAY, 11));
-        assert_eq!(result, Some(5));
+        let result = part_two(&advent_of_code::template::read_file("examples", DAY));
+        assert_eq!(result, None);
     }
 }

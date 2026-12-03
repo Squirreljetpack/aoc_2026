@@ -28,7 +28,7 @@ pico-args = "0.5.0"
 tinyjson = "2.5.1"
 
 # Solution dependencies
-# aoc_lib = { version = "0.1.0", path = "../aoc_lib" }
+aoc_lib = { version = "0.1.0", path = "../aoc_lib" }
 itertools = "0.14"
 num-integer = "0.1"
 rand = "0.9"
