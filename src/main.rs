@@ -113,10 +113,10 @@ fn main() {
                 download,
                 overwrite,
             } => {
-                scaffold::handle(day, overwrite);
                 if download {
                     download::handle(day, false);
                 }
+                scaffold::handle(day, overwrite);
             }
             AppArguments::Solve {
                 day,
@@ -128,8 +128,8 @@ fn main() {
             AppArguments::Today => {
                 match Day::today() {
                     Some(day) => {
+                        download::handle(day, false);
                         scaffold::handle(day, false);
-                        download::handle(day);
                         read::handle(day)
                     }
                     None => {
