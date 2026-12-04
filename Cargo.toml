@@ -32,3 +32,4 @@ aoc_lib = { version = "0.1.0", path = "../aoc_lib" }
 itertools = "0.14"
 num-integer = "0.1"
 rand = "0.9"
+strum = { version = "0.28.0", features = ["derive", "strum_macros"] }
