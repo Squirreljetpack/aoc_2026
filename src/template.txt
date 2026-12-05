@@ -5,18 +5,18 @@ fn parse(s: &str) -> () {
 
 }
 
-pub fn part_one(input: &str) -> Option<isize> {
+pub fn part_one(input: &str) -> Option<usize> {
     let _ = parse(input);
 
     let ret = 0;
-    Some(ret as isize)
+    Some(ret as usize)
 }
 
-pub fn part_two(input: &str) -> Option<isize> {
+pub fn part_two(input: &str) -> Option<usize> {
     let _ = parse(input);
 
     let ret = 0;
-    Some(ret as isize)
+    Some(ret as usize)
 }
 
 // --------------------------------------------- //
